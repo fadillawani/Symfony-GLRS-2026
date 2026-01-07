@@ -1,0 +1,70 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Demandes en attente{% endblock %}
+
+{% block body %}
+<div class="container mt-5">
+    <h2 class="mb-4 text-center">Liste des demandes</h2>
+
+    {# Flash messages #}
+    {% for label, messages in app.flashes %}
+        {% for message in messages %}
+            <div class="alert alert-{{ label }} text-center">
+                {{ message }}
+            </div>
+        {% endfor %}
+    {% endfor %}
+
+    <table class="table table-striped table-bordered text-center">
+        <thead class="table-dark">
+            <tr>
+                <th>Patient</th>
+                <th>Date</th>
+                <th>Motif</th>
+                <th>Prestation</th>
+                <th>Spécialité</th>
+                <th>Statut</th>
+                <th>Actions</th>
+            </tr>
+        </thead>
+        <tbody>
+            {% for demande in demandes %}
+                <tr>
+                    <td>
+                        {% if demande.patient %}
+                            {{ demande.patient.nom }} {{ demande.patient.prenom }}
+                        {% else %}
+                            Non défini
+                        {% endif %}
+                    </td>
+                    <td>{{ demande.date ? demande.date|date('d/m/Y H:i') : '' }}</td>
+                    <td>{{ demande.motif ?: 'Non défini' }}</td>
+                    <td>{{ demande.prestation ? demande.prestation.value : 'Non défini' }}</td>
+                    <td>{{ demande.specialite ? demande.specialite.value : 'Non défini' }}</td>
+                    <td>
+                        {% if demande.statutDemande == constant('App\\Entity\\Enum\\StatutDemande::EN_ATTENTE') %}
+                            <span class="badge bg-warning text-dark">En attente</span>
+                        {% elseif demande.statutDemande == constant('App\\Entity\\Enum\\StatutDemande::VALIDEE') %}
+                            <span class="badge bg-success">Validée</span>
+                        {% else %}
+                            <span class="badge bg-danger">Refusée</span>
+                        {% endif %}
+                    </td>
+                    <td>
+                        {% if demande.statutDemande == constant('App\\Entity\\Enum\\StatutDemande::EN_ATTENTE') %}
+                            <a href="{{ path('demande_valider', {id: demande.id}) }}" class="btn btn-success btn-sm">Valider</a>
+                            <a href="{{ path('demande_refuser', {id: demande.id}) }}" class="btn btn-danger btn-sm">Refuser</a>
+                        {% else %}
+                            -
+                        {% endif %}
+                    </td>
+                </tr>
+            {% else %}
+                <tr>
+                    <td colspan="7">Aucune demande trouvée.</td>
+                </tr>
+            {% endfor %}
+        </tbody>
+    </table>
+</div>
+{% endblock %}
